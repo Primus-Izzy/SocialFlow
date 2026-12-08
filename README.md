@@ -1,160 +1,108 @@
 # SocialFlow
 
-**Author:** [Isreal Oyarinde](https://github.com/Primus-Izzy)
+**Plan your social media posts in Google Sheets: a content calendar with per-platform character limits, an ideas bank, hashtag sets, a month view and an export for scheduling tools.**
 
-## 1. Summary
+SocialFlow is a Google Sheets editor add-on for social media managers, marketers and small businesses who want to plan content in a spreadsheet instead of a separate social media suite. It plans, validates and exports; it does not post to social networks itself.
 
-SocialFlow is a Google Sheets add-on for planning social media content. It keeps
-a content calendar, a bank of content ideas and a per-platform character budget
-inside the spreadsheet, and gives you a sidebar for composing posts, browsing a
-month day by day, and moving posts to a different date and time.
+- Repository: https://github.com/Primus-Izzy/SocialFlow
+- Website: https://primus-izzy.github.io/SocialFlow/
+- Author: [Isreal Oyarinde](https://github.com/Primus-Izzy)
 
-SocialFlow does not publish anything. It plans, validates and exports; posting is
-done by you or by whatever scheduling tool you feed the export into.
+## Features
 
-## 2. What the add-on does
+- **Content calendar sheet** with date, time, platform, content type, caption, hashtags, media URL, status, assignee, priority, campaign and notes, dropdowns for platform, content type, status and priority (from row 2 down), and status colours (Draft, Review, Approved, Scheduled, Published, Failed).
+- **Safe setup.** *Setup Content Calendar* creates the missing sheets (Content Calendar, Content Ideas, Platform Settings, Analytics) and refreshes dropdowns and colours on the existing ones. It never deletes posts, ideas, settings or metrics, so you can run it again at any time.
+- **Per-platform character limits.** One list in `Code.gs` is the single source of the limits SocialFlow checks; the sidebar, the *Platform Settings* sheet and the server-side check all use it:
 
-### Content calendar
-`Setup Content Calendar` builds four sheets — **Content Calendar**, **Content
-Ideas**, **Platform Settings** and **Analytics** — with data validation on the
-platform, content type, status and priority columns, plus conditional formatting
-on the status column. Re-running setup when those sheets already hold data asks
-for a YES/NO confirmation that names each sheet and its row count, and answering
-no changes nothing.
+  | Platform | Configured limit | Applies to |
+  | --- | --- | --- |
+  | X (Twitter) | 280 | post text |
+  | LinkedIn | 3000 | post text |
+  | Instagram | 2200 | caption |
+  | Facebook | 63206 | post text |
+  | TikTok | 2200 | caption |
+  | Threads | 500 | post text |
+  | YouTube | 5000 | description |
+  | Pinterest | 500 | description |
 
-Posts are created from the sidebar's *Create Post* tab and written to the Content
-Calendar sheet with a sequential Post ID (`POST-yyyyMMdd-NNN`) that is never
-reused, even after rows are deleted.
+  These are SocialFlow's configured limits, not values read from the platforms; check them against each platform's current rules. A post is measured as **caption + blank line + hashtags**. The counter under the caption shows `used / limit`, turns amber at 90% and red when over. When you save, the server measures again and an over-limit post is only written after you confirm it; setting a post to *Scheduled* runs the same check.
+- **Create posts from the sidebar** with validation and a status. Post and idea IDs (such as `POST-20261201-007`) never repeat, even after rows are deleted.
+- **Hashtag sets** saved with the spreadsheet (up to 50): insert a set into the hashtags field (so it counts towards the limit), save the current hashtags as a set or update one, rename, and delete after confirmation.
+- **Dashboard**: totals by status, posts in the next 7 days, unpublished posts dated in the past, posts in review, approved posts, open ideas, upcoming and recently added posts with a status dropdown on each, and a performance summary from the Analytics sheet (reach, engagements, engagement rate, best platform).
+- **Status workflow.** Marking a post Published records the published date and adds it to the *Analytics* sheet so you can enter its metrics there.
+- **Content ideas bank**: add ideas with category, platform, season and audience; *Use for a post* fills the post form, and the idea is marked Used when the post is created.
+- **Calendar**: the sidebar shows any month day by day (optionally one week), with a date and time field on each post to move it; *Write month grid to sheet* (or the menu's *Generate Calendar View* for the current month) writes a *Calendar View* sheet with each day's posts. A sheet of yours with that name is only replaced after you confirm.
+- **Timezone, week start and date format** per spreadsheet. The timezone defaults to the spreadsheet's own and decides what "today" and "this month" are; the dates and times you type are read exactly as the sheet shows them.
+- **Export for scheduling**: approved and scheduled posts dated today or later go to an *Export for Scheduling* sheet (date and time as text, platform, caption, hashtags, media URL, post ID and the composed post text) to copy or import into a tool such as Buffer, Hootsuite or Later. **Copy as CSV** shows the same rows as CSV text to copy; to save a file, use **File > Download > Comma-separated values** on that sheet. A sheet of yours with that name is only replaced after you confirm.
 
-### Per-platform character limits
-The limits live in one place, `platformLimits_()` in `Code.gs`, and everything
-else reads them from there — the sidebar dropdown, the Platform Settings sheet
-and the validation:
+## Install
 
-| Platform | Configured limit | Applies to |
-| --- | --- | --- |
-| X (Twitter) | 280 | post text |
-| LinkedIn | 3000 | post text |
-| Instagram | 2200 | caption |
-| Facebook | 63206 | post text |
-| TikTok | 2200 | caption |
-| Threads | 500 | post text |
-| YouTube | 5000 | description |
-| Pinterest | 500 | description |
+**Google Workspace Marketplace:** coming soon.
 
-These are the limits SocialFlow is configured with. They are not read from the
-platforms, so check them against each platform's current rules before relying on
-them. Editing the Character Limit column in the Platform Settings sheet does not
-change what is enforced — the sheet is filled from `Code.gs`, not the other way
-round.
+### Try it from source
 
-A post is measured as **caption + blank line + hashtags**, which is what the
-sidebar counter says on screen. The client counter and the server-side check
-compose the string the same way, so they never report different numbers.
+**a) Without tools**
 
-* **While you type:** the counter under the caption shows `used / limit` for the
-  selected platform, turns amber at 90% of the limit and red once it is over,
-  and updates when you edit the caption, the hashtags or the platform.
-* **When you save:** the server measures the composed post again before writing
-  anything. Over the limit, `addPost` refuses and returns the platform, the
-  limit, the actual length and the overflow; the sidebar shows that in a
-  confirmation dialog and only re-submits if you accept.
-* **When you schedule:** setting a post's status to `Scheduled` through
-  `updatePostStatus` runs the same check against the row as it stands in the
-  sheet, with the same confirmation.
+1. Create a Google Sheet.
+2. Choose **Extensions > Apps Script**.
+3. In the Apps Script editor open **Project Settings** (gear icon) and tick **Show "appsscript.json" manifest file in editor**.
+4. For each file in [`src/`](src/), create a file with the same name and paste its contents: `Code.gs` (script file), `sidebar.html` (HTML file; enter the name `sidebar` in lowercase, without `.html`), and replace the contents of `appsscript.json`.
+5. Save the project, close the tab and reload the spreadsheet. The menu appears under **Extensions** (in a copied project it is listed under the project's name).
 
-### Content calendar view
-`Generate Calendar View` (menu) writes the current month; the sidebar's
-*Calendar* tab writes whichever month you pick. Either way the grid goes to a
-sheet called **Calendar View**: a title row, weekday column headings and one row
-per week, each day cell listing the posts on that day as `time platform — caption
-[status]`. Days with no posts show only the day number — nothing is invented to
-fill them. The whole grid is written with one batched `setValues` and one batched
-`setBackgrounds`.
+**b) With [clasp](https://github.com/google/clasp)**
 
-If a sheet named "Calendar View" exists and SocialFlow did not write it, the
-add-on asks first, naming the sheet and its row count: from the menu through a
-YES/NO dialog, from the sidebar through a confirmation prompt.
+```bash
+npm install
+npm run deploy -- login    # sign in to Google once
+npm run deploy -- setup    # create the Apps Script project
+npm run deploy -- push     # upload src/
+```
 
-The sidebar shows the same month as a day-by-day list, filtered to a single week
-if you choose one. Each post carries a date field, a time field and a Save
-button, so a post can be moved without leaving the sidebar; the change is written
-back to that Post ID's row in the Content Calendar sheet.
+Then, in the Apps Script editor (`npm run deploy -- open`), choose **Deploy > Test deployments**, select **Editor Add-on**, pick a test spreadsheet and click **Install**. Turn on the Apps Script API first at https://script.google.com/home/usersettings.
 
-### Timezone, week start and date format
-Post times used to be bare strings. SocialFlow now stores three settings per
-document, in document properties, and shows the active one in the bar under the
-sidebar header:
+## Usage
 
-* **Timezone** — defaults to `Session.getScriptTimeZone()`, and you can pick any
-  zone from a list that also contains the script's zone and this spreadsheet's
-  own zone (both are labelled). The `timeZone` field in `appsscript.json` is the
-  script's zone and is never treated as your choice.
-* **Week starts on** — Sunday or Monday. The sheet grid and the sidebar's week
-  numbering both follow it.
-* **Date format** — `yyyy-MM-dd`, `dd/MM/yyyy` or `MM/dd/yyyy` for dates shown in
-  the sidebar.
+1. Choose **Extensions > SocialFlow > Open Dashboard** and click **Set Up Content Calendar** (or use **Extensions > SocialFlow > Setup Content Calendar**). Fill in your handles and posting times in *Platform Settings* if you like; its Character Limit column shows the limits SocialFlow checks.
+2. **Create Post** tab: pick the date, time, platform and content type, write the caption and hashtags (insert a saved hashtag set if you have one), optionally add a media URL, assignee, priority, campaign, status and notes, and click **Create Post**. If the post is over the platform's limit you are asked before it is saved. You can also type posts straight into the *Content Calendar* sheet.
+3. **Ideas** tab: add ideas, and click **Use for a post** to start a post from one.
+4. **Dashboard** tab: follow the numbers and change a post's status with its dropdown. Enter reach, likes, comments, shares and saves for published posts in the *Analytics* sheet to see the performance summary.
+5. **Calendar** tab: choose a month and click **Show this month**; change a post's date or time and click **Save** to move it; **Write month grid to sheet** builds the *Calendar View* sheet. The timezone, week start and date format are set at the bottom of this tab.
+6. **Export** tab: click **Export for Scheduling Tools** to fill the *Export for Scheduling* sheet, or **Copy as CSV** to get the rows as CSV text. From the menu, **Export for Scheduling** fills the sheet and explains how to download it.
 
-All server-side date formatting goes through `Utilities.formatDate` with an
-explicit timezone. Weekday and month names in the sidebar come from the reader's
-own locale via `toLocaleDateString`.
+## Permissions
 
-### Hashtag sets
-Named sets of hashtags are saved with the document (document properties, up to 50
-sets). From the *Create Post* tab you can insert a set into the hashtags field,
-save the current hashtags as a new set or replace an existing one, rename a set,
-or delete one. Deleting asks for confirmation first, naming the set and how many
-hashtags it holds. Because a set is inserted into the hashtags field, everything
-it adds is counted by the same character validation as anything typed by hand.
+| Scope | Why SocialFlow needs it |
+|---|---|
+| `https://www.googleapis.com/auth/spreadsheets.currentonly` | Create and update the SocialFlow sheets (calendar, ideas, platform settings, analytics, calendar view, export) in the spreadsheet where you use it, and nowhere else. |
+| `https://www.googleapis.com/auth/script.container.ui` | Show the SocialFlow menu, sidebar, messages and confirmations. |
 
-### Ideas, dashboard and export
-The *Ideas* tab reads and writes the Content Ideas sheet. The *Dashboard* tab
-counts posts by status and platform from the Content Calendar sheet. *Export for
-Scheduling* copies approved and scheduled posts into an **Export for Scheduling**
-sheet, formatted for pasting into a third-party scheduler.
+## Privacy
 
-## 3. Server functions
+SocialFlow runs entirely in your Google account. Your plan is stored in the sheets of the spreadsheet you use it in. It also keeps a few values in the spreadsheet's document properties: the timezone, week start and date format, your hashtag sets, the ID counters (so IDs are never reused) and which *Calendar View* sheet it wrote. It does not connect to any social network, has no server, sends no data outside Google and loads no external fonts, scripts or analytics.
 
-| Function | Purpose |
-| --- | --- |
-| `showSidebar` | Opens the sidebar |
-| `setupContentCalendar` | Builds the four sheets, guarded by confirmation |
-| `getPlatformLimits` | Serves the limit table and the caption/hashtag separator |
-| `validatePostLength` | Measures a draft against its platform's limit |
-| `addPost` | Creates a post; refuses over-limit posts until confirmed |
-| `updatePostStatus` | Changes status; re-checks length when scheduling |
-| `updatePostSchedule` | Moves one Post ID to a new date and time |
-| `getCalendarMonth` | Month data for the sidebar, day by day |
-| `generateCalendarView` | Writes the current month's grid (menu) |
-| `generateCalendarViewFor` | Writes a chosen month's grid (sidebar) |
-| `getSocialFlowSettings` / `saveSocialFlowSettings` | Timezone, week start, date format |
-| `getHashtagSets` / `saveHashtagSet` / `renameHashtagSet` / `deleteHashtagSet` | Hashtag sets |
-| `getContentCalendar` / `getContentIdeas` / `addContentIdea` / `getDashboardData` / `exportForScheduling` | Calendar, ideas, dashboard and export |
+## Development
 
-## 4. Storage
+```bash
+npm install
+npm test          # static checks, runtime smoke tests and unit tests (node:test)
+npm run test:ui   # renders the sidebar in headless Chromium (npx playwright install chromium)
+npm run check     # readable static-check report
+```
 
-* **Sheets:** Content Calendar, Content Ideas, Platform Settings, Analytics,
-  Calendar View, Export for Scheduling.
-* **Document properties:** `SOCIALFLOW_TIMEZONE`, `SOCIALFLOW_WEEK_START`,
-  `SOCIALFLOW_DATE_FORMAT`, `SOCIALFLOW_HASHTAG_SETS`,
-  `SOCIALFLOW_CALENDAR_VIEW_OWNED`, and the `SOCIALFLOW_SEQ_*` ID counters.
+Layout:
 
-## 5. Technical notes
+- `src/` the add-on: `Code.gs` (server), `sidebar.html` and `appsscript.json`.
+- `test/` unit tests (`socialflow.test.mjs`), smoke tests and static checks.
+- `test-ui/` browser tests: `ui.test.mjs` clicks every control, `socialflow-flows.test.mjs` drives the main flows with real data.
+- `tools/` the Apps Script mock runtime, static checker, browser harness and deploy script (synced from a shared template; do not edit here).
+- `specs/` the original design documents (they describe a larger roadmap than what is implemented).
 
-* **Backend:** Google Apps Script (V8).
-* **Frontend:** one HTML Service sidebar; every server-derived value is escaped
-  before it reaches the page.
-* **OAuth scopes:** `spreadsheets.currentonly` and `script.container.ui` — the
-  add-on reads and writes only the spreadsheet it is installed in, and makes no
-  external requests.
-* **Quotas:** nothing here approaches an Apps Script quota; the calendar grid is
-  a single batched read of the Content Calendar and a small number of batched
-  writes.
+See [TESTING.md](TESTING.md) for the test report and [CHANGELOG.md](CHANGELOG.md) for changes.
 
-## 6. Not included
+## Contributing
 
-* Publishing to any social platform. There is no API integration, no stored
-  credential and no scheduled trigger — an exported row still has to be posted
-  by you or by another tool.
-* Engagement metrics. The Analytics sheet is a place for you to record them; the
-  add-on does not fetch them from anywhere.
+Issues and pull requests are welcome on [GitHub](https://github.com/Primus-Izzy/SocialFlow). Please run `npm test` and `npm run test:ui` before opening a pull request.
+
+## License
+
+[MIT](LICENSE)

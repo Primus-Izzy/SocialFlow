@@ -1,0 +1,84 @@
+{
+  "name": "SocialFlow",
+  "tagline": "Plan social media posts in Google Sheets with limits, a calendar and ideas bank",
+  "shortDescription": "A social media content calendar in Google Sheets: plan posts per platform with character limits, track their status, keep ideas and hashtag sets, and export for scheduling tools.",
+  "description": "SocialFlow turns a Google Sheet into a social media content calendar. One click sets up a Content Calendar, a Content Ideas bank, Platform Settings and an Analytics sheet, with dropdowns and status colours. Running setup again never deletes your data.\n\nCreate posts from the sidebar with a date, time, platform, content type, caption, hashtags and media link. A live counter measures the caption, a blank line and the hashtags against the character limit SocialFlow has configured for each platform (X, LinkedIn, Instagram, Facebook, TikTok, Threads, YouTube, Pinterest), and an over-limit post is only saved or scheduled after you confirm. Save hashtag sets and insert them with one click. Every post gets an ID that is never reused.\n\nThe dashboard shows posts by status, what is coming up in the next seven days and posts that are overdue, with a status dropdown on each post. Marking a post Published adds it to the Analytics sheet, where you enter its metrics to see reach, engagement rate and your best platform.\n\nBrowse any month day by day in the sidebar and move posts to another date or time, write a month grid to a Calendar View sheet, turn ideas into posts, and choose the timezone, week start and date format. Export approved and scheduled posts to a sheet for scheduling tools, or copy them as CSV text.\n\nSocialFlow plans and tracks content; it does not post to social networks, and all data stays in your spreadsheet.",
+  "category": "Marketing & analytics",
+  "features": [
+    "Content calendar sheet with platform, content type, status and priority dropdowns and status colours",
+    "Non-destructive setup that never deletes existing posts, ideas, settings or metrics",
+    "Per-platform character limits with a live counter and a confirmation before an over-limit post is saved or scheduled",
+    "Hashtag sets: insert, save, rename and delete",
+    "IDs that are never reused, even after rows are deleted",
+    "Dashboard with upcoming, overdue and recent posts and a status dropdown on each",
+    "Ideas bank with one-click 'Use for a post'",
+    "Month view in the sidebar with rescheduling, and a Calendar View sheet for any month",
+    "Timezone, week start and date format settings per spreadsheet",
+    "Export for scheduling tools to a sheet, or as CSV text to copy",
+    "Performance summary from the metrics you enter in the Analytics sheet"
+  ],
+  "howToUse": [
+    "Open Extensions > SocialFlow > Open Dashboard and click Set Up Content Calendar (or use Extensions > SocialFlow > Setup Content Calendar).",
+    "On the Create Post tab, fill in the post details, watch the character counter for the platform, and click Create Post.",
+    "Collect ideas on the Ideas tab and click Use for a post to start a post from one.",
+    "Change post statuses from the dashboard; published posts appear in the Analytics sheet for their metrics.",
+    "On the Calendar tab, choose a month, move posts with their date and time fields, and click Write month grid to sheet for a Calendar View sheet.",
+    "On the Export tab, click Export for Scheduling Tools to fill the Export for Scheduling sheet, or Copy as CSV to copy the rows into your scheduling tool."
+  ],
+  "scopes": [
+    {
+      "scope": "https://www.googleapis.com/auth/spreadsheets.currentonly",
+      "why": "Create and update the SocialFlow sheets (calendar, ideas, platform settings, analytics, calendar view, export) in the spreadsheet where SocialFlow is used, and nowhere else."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.container.ui",
+      "why": "Show the SocialFlow menu, sidebar, messages and confirmations in Google Sheets."
+    }
+  ],
+  "dataUse": [
+    "SocialFlow reads and writes its own sheets in the spreadsheet where it is used: Content Calendar, Content Ideas, Platform Settings, Analytics, Calendar View and Export for Scheduling.",
+    "The timezone, week start and date format, the hashtag sets, the ID counters and the ID of the Calendar View sheet it wrote are stored in the spreadsheet's document properties.",
+    "SocialFlow does not connect to any social network and does not publish posts.",
+    "No data is sent outside Google. SocialFlow has no server and uses no analytics, tracking, external fonts or scripts."
+  ],
+  "externalServices": [],
+  "keywords": [
+    "social media calendar",
+    "content calendar",
+    "social media planner",
+    "editorial calendar",
+    "character limit",
+    "hashtag sets",
+    "content ideas",
+    "instagram planner",
+    "linkedin posts",
+    "buffer hootsuite export"
+  ],
+  "screenshot": {
+    "open": "showSidebar",
+    "sheet": "Content Calendar",
+    "setup": [
+      {
+        "eval": "(function () { var tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone(); var day = function (n) { return Utilities.formatDate(new Date(Date.now() + n * 86400000), tz, 'yyyy-MM-dd'); }; var studio = addPost({ date: day(-2), time: '11:00', platform: 'Instagram', contentType: 'Reel', caption: 'Studio tour teaser (example post)', hashtags: '#example #studio', status: 'Approved' }); updatePostStatus(studio.postId, 'Published'); addPost({ date: day(0), time: '09:30', platform: 'LinkedIn', contentType: 'Article', caption: 'Five lessons from our first year (example post)', hashtags: '#example #smallbusiness', status: 'Scheduled' }); addPost({ date: day(1), time: '10:00', platform: 'Twitter', contentType: 'Post', caption: 'New product drop tomorrow at 10:00 (example post)', hashtags: '#example #launch', status: 'Approved' }); addPost({ date: day(3), time: '17:00', platform: 'Facebook', contentType: 'Carousel', caption: 'Customer spotlight: Sample Bakery (example post)', hashtags: '#example', status: 'Review' }); addPost({ date: day(5), time: '19:00', platform: 'TikTok', contentType: 'Video', caption: 'How we pack an order (example post)', hashtags: '#example #packing' }); })()"
+      },
+      {
+        "eval": "SpreadsheetApp.getActive().getSheetByName('Analytics').getRange(2, 4, 1, 6).setValues([[1800, 2600, 140, 18, 9, 21]])"
+      },
+      {
+        "fn": "addContentIdea",
+        "args": [
+          {
+            "title": "Office tour reel (example idea)",
+            "description": "A 30-second walk through the new office",
+            "category": "Behind-the-scenes",
+            "platform": "Instagram"
+          }
+        ]
+      },
+      {
+        "fn": "saveHashtagSet",
+        "args": ["Launch (example)", "#example #launch #new"]
+      }
+    ]
+  }
+}
