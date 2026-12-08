@@ -261,6 +261,104 @@
             font-size: 12px;
             color: #1565c0;
         }
+
+        .tz-bar {
+            background-color: #fce4ec;
+            color: #880e4f;
+            padding: 6px 12px;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .char-counter {
+            margin-top: 6px;
+            font-size: 11px;
+            color: #555;
+        }
+
+        .char-counter.warn {
+            color: #a35a00;
+            font-weight: 600;
+        }
+
+        .char-counter.over {
+            color: #c62828;
+            font-weight: 600;
+        }
+
+        .section-title {
+            margin: 18px 0 8px 0;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .hint {
+            font-size: 11px;
+            color: #666;
+            margin: 0 0 8px 0;
+        }
+
+        .btn-small {
+            padding: 6px 8px;
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+        .day-card {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        .day-head {
+            background-color: #fafafa;
+            border-bottom: 1px solid #eee;
+            padding: 6px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .day-empty {
+            padding: 6px 8px;
+            font-size: 11px;
+            color: #999;
+        }
+
+        .day-post {
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 11px;
+        }
+
+        .day-post:last-child {
+            border-bottom: none;
+        }
+
+        .day-caption {
+            margin: 4px 0;
+            color: #555;
+        }
+
+        .day-post input {
+            width: 100%;
+            padding: 5px;
+            margin-bottom: 4px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 11px;
+            box-sizing: border-box;
+        }
+
+        .reschedule {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            align-items: start;
+        }
     </style>
 </head>
 <body>
@@ -268,6 +366,8 @@
         <h1>SocialFlow</h1>
         <p>Social Media Content Management</p>
     </div>
+
+    <div class="tz-bar" id="tz-bar">Loading the document timezone...</div>
 
     <div class="tabs">
         <button class="tab active" onclick="showTab('dashboard')">Dashboard</button>
@@ -304,14 +404,7 @@
                 <div class="form-group">
                     <label for="platform">Platform:</label>
                     <select id="platform" required>
-                        <option value="">Select Platform</option>
-                        <option value="Facebook">Facebook</option>
-                        <option value="Instagram">Instagram</option>
-                        <option value="Twitter">Twitter</option>
-                        <option value="LinkedIn">LinkedIn</option>
-                        <option value="TikTok">TikTok</option>
-                        <option value="YouTube">YouTube</option>
-                        <option value="Pinterest">Pinterest</option>
+                        <option value="">Loading platforms...</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -333,12 +426,34 @@
             <div class="form-group">
                 <label for="caption">Caption:</label>
                 <textarea id="caption" placeholder="Enter your post caption..." required></textarea>
+                <div class="char-counter" id="char-counter">Choose a platform to see its configured character limit.</div>
             </div>
 
             <div class="form-group">
                 <label for="hashtags">Hashtags:</label>
                 <input type="text" id="hashtags" placeholder="#hashtag1 #hashtag2 #hashtag3">
             </div>
+
+            <div class="section-title">Hashtag sets</div>
+            <p class="hint" id="sets-hint">Saved per document. Inserting a set adds its hashtags to the field above, so they count towards the limit.</p>
+            <div id="sets-message"></div>
+
+            <div class="form-group">
+                <label for="hashtag-set">Saved set:</label>
+                <select id="hashtag-set">
+                    <option value="">Loading hashtag sets...</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <button type="button" class="btn btn-secondary btn-small" id="insert-set-btn">Insert into hashtags</button>
+                <button type="button" class="btn btn-secondary btn-small" id="save-set-btn">Save hashtags as set</button>
+            </div>
+            <div class="form-row">
+                <button type="button" class="btn btn-secondary btn-small" id="rename-set-btn">Rename set</button>
+                <button type="button" class="btn btn-secondary btn-small" id="delete-set-btn">Delete set</button>
+            </div>
+            <div class="section-title">Post details</div>
 
             <div class="form-group">
                 <label for="media-url">Media URL:</label>
@@ -376,13 +491,57 @@
     </div>
 
     <div id="calendar" class="tab-content">
-        <h3>Calendar Management</h3>
+        <h3>Content Calendar</h3>
         <div id="calendar-message"></div>
 
-        <button class="btn" onclick="generateCalendar()">Generate Calendar View</button>
-        <button class="btn btn-secondary" onclick="loadCalendarData()">Refresh Calendar Data</button>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="cal-month">Month:</label>
+                <select id="cal-month"></select>
+            </div>
+            <div class="form-group">
+                <label for="cal-year">Year:</label>
+                <input type="number" id="cal-year" min="1970" max="2200" step="1">
+            </div>
+        </div>
 
+        <div class="form-group">
+            <label for="cal-week">Week:</label>
+            <select id="cal-week">
+                <option value="">All weeks</option>
+            </select>
+        </div>
+
+        <button type="button" class="btn" id="cal-load-btn">Show this month</button>
+        <button type="button" class="btn btn-secondary" id="cal-sheet-btn">Write month grid to sheet</button>
+
+        <div id="calendar-days"></div>
+
+        <div class="section-title">Upcoming posts</div>
+        <button type="button" class="btn btn-secondary btn-small" id="cal-upcoming-btn">Refresh upcoming posts</button>
         <div id="calendar-data"></div>
+
+        <div class="section-title">Timezone, week start and date format</div>
+        <p class="hint" id="settings-hint">Stored with this spreadsheet and used for every date SocialFlow writes or shows.</p>
+        <div id="settings-message"></div>
+
+        <div class="form-group">
+            <label for="tz-select">Timezone:</label>
+            <select id="tz-select"></select>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="week-start">Week starts on:</label>
+                <select id="week-start"></select>
+            </div>
+            <div class="form-group">
+                <label for="date-format">Date format:</label>
+                <select id="date-format"></select>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-secondary" id="save-settings-btn">Save settings</button>
     </div>
 
     <div id="ideas" class="tab-content">
@@ -423,13 +582,6 @@
                     <label for="idea-platform">Platform:</label>
                     <select id="idea-platform">
                         <option value="">Any Platform</option>
-                        <option value="Facebook">Facebook</option>
-                        <option value="Instagram">Instagram</option>
-                        <option value="Twitter">Twitter</option>
-                        <option value="LinkedIn">LinkedIn</option>
-                        <option value="TikTok">TikTok</option>
-                        <option value="YouTube">YouTube</option>
-                        <option value="Pinterest">Pinterest</option>
                     </select>
                 </div>
             </div>
@@ -474,13 +626,98 @@
         </div>
 
         <button class="btn" onclick="exportScheduling()">Export for Scheduling Tools</button>
-        <button class="btn btn-secondary" onclick="downloadCSV()">Download as CSV</button>
+                    <button class="btn btn-secondary" onclick="exportSchedulingAsCsvText()">Copy as CSV</button>
 
         <div id="export-results"></div>
     </div>
 
     <script>
-        let currentData = {};
+        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+        // Everything below is filled in by the server. The character limits, the
+        // caption/hashtag separator, the timezone and the hashtag sets all live
+        // in Code.gs — nothing here hardcodes them.
+        let PLATFORMS = [];
+        let SEPARATOR = '\n\n';
+        let SETTINGS = null;
+        let HASHTAG_SETS = [];
+        let CALENDAR = null;
+
+        function makeOption(value, text) {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = text;
+            return option;
+        }
+
+        function findLimit(platform) {
+            for (let i = 0; i < PLATFORMS.length; i++) {
+                if (PLATFORMS[i].platform === platform) return PLATFORMS[i];
+            }
+            return null;
+        }
+
+        // Must stay identical to composePostText_() in Code.gs so the counter and
+        // the server-side validation can never disagree.
+        function composeText(caption, hashtags) {
+            const body = String(caption == null ? '' : caption).trim();
+            const tags = String(hashtags == null ? '' : hashtags).trim();
+            if (!body) return tags;
+            if (!tags) return body;
+            return body + SEPARATOR + tags;
+        }
+
+        function applyPlatformLimits(result) {
+            if (!result || !result.success) {
+                showError(result && result.error ? result.error : 'Platform limits could not be loaded.');
+                return;
+            }
+            PLATFORMS = result.platforms || [];
+            if (typeof result.separator === 'string') SEPARATOR = result.separator;
+
+            const postSelect = document.getElementById('platform');
+            const ideaSelect = document.getElementById('idea-platform');
+            postSelect.innerHTML = '';
+            ideaSelect.innerHTML = '';
+            postSelect.appendChild(makeOption('', 'Select Platform'));
+            ideaSelect.appendChild(makeOption('', 'Any Platform'));
+            PLATFORMS.forEach(function(item) {
+                postSelect.appendChild(makeOption(item.platform, item.label + ' — ' + item.limit));
+                ideaSelect.appendChild(makeOption(item.platform, item.label));
+            });
+            updateCharCounter();
+        }
+
+        function updateCharCounter() {
+            const counter = document.getElementById('char-counter');
+            const platform = document.getElementById('platform').value;
+            const length = composeText(
+                document.getElementById('caption').value,
+                document.getElementById('hashtags').value).length;
+
+            counter.classList.remove('warn');
+            counter.classList.remove('over');
+
+            const config = findLimit(platform);
+            if (!platform || !config) {
+                counter.textContent = length + ' characters composed (caption + blank line + hashtags). ' +
+                    (platform ? 'SocialFlow has no configured limit for ' + platform + '.' :
+                        'Choose a platform to see its configured limit.');
+                return;
+            }
+
+            let text = length + ' / ' + config.limit + ' characters for ' + config.label +
+                ' (' + config.scope + ' text) — caption + blank line + hashtags.';
+            if (length > config.limit) {
+                counter.classList.add('over');
+                text += ' Over the configured limit by ' + (length - config.limit) + '.';
+            } else if (length >= config.limit * 0.9) {
+                const left = config.limit - length;
+                counter.classList.add('warn');
+                text += ' ' + left + (left === 1 ? ' character left.' : ' characters left.');
+            }
+            counter.textContent = text;
+        }
 
         function showTab(tabName) {
             // Hide all tab contents
@@ -503,6 +740,7 @@
             } else if (tabName === 'ideas') {
                 loadContentIdeas();
             } else if (tabName === 'calendar') {
+                loadCalendarMonth(false);
                 loadCalendarData();
             }
         }
@@ -523,19 +761,19 @@
                 statsContainer.innerHTML = `
                     <div class="stats-grid">
                         <div class="stat-card">
-                            <h3>${stats.totalPosts}</h3>
+                            <h3>${escapeHtml(stats.totalPosts)}</h3>
                             <p>Total Posts</p>
                         </div>
                         <div class="stat-card">
-                            <h3>${stats.publishedPosts}</h3>
+                            <h3>${escapeHtml(stats.publishedPosts)}</h3>
                             <p>Published</p>
                         </div>
                         <div class="stat-card">
-                            <h3>${stats.scheduledPosts}</h3>
+                            <h3>${escapeHtml(stats.scheduledPosts)}</h3>
                             <p>Scheduled</p>
                         </div>
                         <div class="stat-card">
-                            <h3>${stats.draftPosts}</h3>
+                            <h3>${escapeHtml(stats.draftPosts)}</h3>
                             <p>Drafts</p>
                         </div>
                     </div>
@@ -547,9 +785,9 @@
                         <div class="post-list">
                             ${result.recentPosts.map(post => `
                                 <div class="post-item">
-                                    <strong>${post.Platform}</strong> - ${post['Content Type']}<br>
-                                    <span class="status-badge status-${post.Status.toLowerCase().replace(' ', '-')}">${post.Status}</span>
-                                    ${post.Date}
+                                    <strong>${escapeHtml(post.Platform)}</strong> - ${escapeHtml(post['Content Type'])}<br>
+                                    <span class="status-badge status-${escapeHtml(String(post.Status || '').toLowerCase().replace(' ', '-'))}">${escapeHtml(post.Status)}</span>
+                                    ${escapeHtml(post.Date)}
                                 </div>
                             `).join('')}
                         </div>
@@ -558,7 +796,7 @@
                     recentContainer.innerHTML = '<p>No posts found. Create your first post!</p>';
                 }
             } else {
-                statsContainer.innerHTML = `<div class="error">Error loading dashboard: ${result.error}</div>`;
+                statsContainer.innerHTML = `<div class="error">Error loading dashboard: ${escapeHtml(result.error)}</div>`;
             }
         }
 
@@ -569,7 +807,10 @@
 
         document.getElementById('post-form').addEventListener('submit', function(e) {
             e.preventDefault();
+            submitPost(false);
+        });
 
+        function submitPost(confirmOverLimit) {
             const postData = {
                 date: document.getElementById('date').value,
                 time: document.getElementById('time').value,
@@ -581,24 +822,42 @@
                 assignedTo: document.getElementById('assigned-to').value,
                 priority: document.getElementById('priority').value,
                 campaign: document.getElementById('campaign').value,
-                notes: document.getElementById('notes').value
+                notes: document.getElementById('notes').value,
+                confirmOverLimit: confirmOverLimit === true
             };
+
+            document.getElementById('create-message').innerHTML =
+                '<div class="loading">Checking the post length and saving...</div>';
 
             google.script.run
                 .withSuccessHandler(handlePostCreated)
                 .withFailureHandler(showError)
                 .addPost(postData);
-        });
+        }
 
         function handlePostCreated(result) {
             const messageDiv = document.getElementById('create-message');
 
             if (result.success) {
-                messageDiv.innerHTML = `<div class="success">Post created successfully! Post ID: ${result.postId}</div>`;
+                messageDiv.innerHTML = `<div class="success">Post created. Post ID: ${escapeHtml(result.postId)}</div>`;
                 document.getElementById('post-form').reset();
-            } else {
-                messageDiv.innerHTML = `<div class="error">Error creating post: ${result.error}</div>`;
+                updateCharCounter();
+                return;
             }
+
+            // The server refused to write an over-limit post. Show exactly what it
+            // measured and only re-submit if the user says so.
+            if (result.needsConfirmation && result.reason === 'over-limit') {
+                const check = result.validation || {};
+                if (window.confirm(result.message + '\n\nCreate the post anyway?')) {
+                    submitPost(true);
+                    return;
+                }
+                messageDiv.innerHTML = `<div class="error">Post not created. ${escapeHtml(check.platformLabel)} allows ${escapeHtml(check.limit)} characters; this post is ${escapeHtml(check.length)} (${escapeHtml(check.overflow)} over).</div>`;
+                return;
+            }
+
+            messageDiv.innerHTML = `<div class="error">Error creating post: ${escapeHtml(result.error)}</div>`;
         }
 
         document.getElementById('idea-form').addEventListener('submit', function(e) {
@@ -625,11 +884,11 @@
             const messageDiv = document.getElementById('ideas-message');
 
             if (result.success) {
-                messageDiv.innerHTML = `<div class="success">Content idea added successfully! Idea ID: ${result.ideaId}</div>`;
+                messageDiv.innerHTML = `<div class="success">Content idea added successfully! Idea ID: ${escapeHtml(result.ideaId)}</div>`;
                 document.getElementById('idea-form').reset();
                 loadContentIdeas();
             } else {
-                messageDiv.innerHTML = `<div class="error">Error adding idea: ${result.error}</div>`;
+                messageDiv.innerHTML = `<div class="error">Error adding idea: ${escapeHtml(result.error)}</div>`;
             }
         }
 
@@ -648,17 +907,17 @@
             if (result.success) {
                 if (result.ideas && result.ideas.length > 0) {
                     ideasList.innerHTML = result.ideas.map(idea => `
-                        <div class="idea-item" onclick="selectIdea('${idea['Idea ID']}')">
-                            <strong>${idea.Title}</strong><br>
-                            <small>${idea.Category} | ${idea.Platform || 'Any Platform'} | ${idea.Status}</small><br>
-                            ${idea.Description}
+                        <div class="idea-item" onclick="selectIdea('${escapeHtml(idea['Idea ID'])}')">
+                            <strong>${escapeHtml(idea.Title)}</strong><br>
+                            <small>${escapeHtml(idea.Category)} | ${escapeHtml(idea.Platform || 'Any Platform')} | ${escapeHtml(idea.Status)}</small><br>
+                            ${escapeHtml(idea.Description)}
                         </div>
                     `).join('');
                 } else {
                     ideasList.innerHTML = '<div class="idea-item">No content ideas found. Add your first idea below!</div>';
                 }
             } else {
-                ideasList.innerHTML = `<div class="error">Error loading ideas: ${result.error}</div>`;
+                ideasList.innerHTML = `<div class="error">Error loading ideas: ${escapeHtml(result.error)}</div>`;
             }
         }
 
@@ -667,24 +926,399 @@
             // Future implementation: populate post form with idea data
         }
 
-        function generateCalendar() {
-            const messageDiv = document.getElementById('calendar-message');
-            messageDiv.innerHTML = '<div class="loading">Generating calendar view...</div>';
+        function chosenMonth() {
+            return {
+                month: parseInt(document.getElementById('cal-month').value, 10),
+                year: parseInt(document.getElementById('cal-year').value, 10)
+            };
+        }
 
+        function initCalendarControls() {
+            const monthSelect = document.getElementById('cal-month');
+            monthSelect.innerHTML = '';
+            for (let m = 1; m <= 12; m++) {
+                const label = new Date(2024, m - 1, 1).toLocaleDateString(undefined, { month: 'long' });
+                monthSelect.appendChild(makeOption(String(m), label));
+            }
+            const now = new Date();
+            monthSelect.value = String(now.getMonth() + 1);
+            document.getElementById('cal-year').value = now.getFullYear();
+        }
+
+        // Weekday name for a yyyy-MM-dd key, in the reader's own locale.
+        function weekdayLabel(dateKey, style) {
+            const parts = String(dateKey).split('-');
+            if (parts.length !== 3) return '';
+            const day = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            return day.toLocaleDateString(undefined, { weekday: style || 'short' });
+        }
+
+        function loadCalendarMonth(useControls) {
+            const target = document.getElementById('calendar-days');
+            target.innerHTML = '<div class="loading">Loading the month...</div>';
+
+            const options = {};
+            if (useControls) {
+                const chosen = chosenMonth();
+                options.month = chosen.month;
+                options.year = chosen.year;
+            }
+
+            google.script.run
+                .withSuccessHandler(renderCalendarMonth)
+                .withFailureHandler(showError)
+                .getCalendarMonth(options);
+        }
+
+        function renderCalendarMonth(result) {
+            const target = document.getElementById('calendar-days');
+
+            if (!result || !result.success) {
+                target.innerHTML = `<div class="error">${escapeHtml(result && result.error ? result.error : 'The month could not be loaded.')}</div>`;
+                return;
+            }
+
+            CALENDAR = result;
+            document.getElementById('cal-month').value = String(result.month);
+            document.getElementById('cal-year').value = result.year;
+
+            const weekSelect = document.getElementById('cal-week');
+            const previous = weekSelect.value;
+            weekSelect.innerHTML = '';
+            weekSelect.appendChild(makeOption('', 'All weeks'));
+            for (let w = 1; w <= result.weeks; w++) {
+                weekSelect.appendChild(makeOption(String(w), 'Week ' + w));
+            }
+            weekSelect.value = (previous && Number(previous) <= result.weeks) ? previous : '';
+
+            drawCalendarDays();
+        }
+
+        function drawCalendarDays() {
+            const target = document.getElementById('calendar-days');
+            if (!CALENDAR) {
+                target.innerHTML = '';
+                return;
+            }
+
+            const week = document.getElementById('cal-week').value;
+            const days = CALENDAR.days.filter(function(day) {
+                return !week || String(day.weekIndex) === week;
+            });
+
+            let html = '<p class="hint">' + escapeHtml(CALENDAR.monthLabel) + ' — ' +
+                escapeHtml(CALENDAR.postCount) +
+                (CALENDAR.postCount === 1 ? ' post' : ' posts') + ' this month, times in ' +
+                escapeHtml(CALENDAR.timezone) + '.</p>';
+
+            html += days.map(function(day) {
+                const body = day.posts.length ?
+                    day.posts.map(postRowHtml).join('') :
+                    '<div class="day-empty">No posts</div>';
+                return '<div class="day-card"><div class="day-head">' +
+                    escapeHtml(day.displayDate) + ' · ' + escapeHtml(weekdayLabel(day.date)) +
+                    '</div>' + body + '</div>';
+            }).join('');
+
+            target.innerHTML = html;
+
+            const buttons = target.querySelectorAll('.reschedule-btn');
+            for (let i = 0; i < buttons.length; i++) {
+                buttons[i].addEventListener('click', reschedulePost);
+            }
+        }
+
+        function postRowHtml(post) {
+            const id = String(post.postId || '');
+            const key = id.replace(/[^A-Za-z0-9_-]/g, '');
+            const statusClass = String(post.status || '').toLowerCase().replace(/[^a-z]/g, '');
+            return '<div class="day-post">' +
+                '<strong>' + escapeHtml(post.platform) + '</strong> ' + escapeHtml(post.time) + ' ' +
+                '<span class="status-badge status-' + escapeHtml(statusClass) + '">' + escapeHtml(post.status) + '</span>' +
+                '<div class="day-caption">' + escapeHtml(post.caption) + '</div>' +
+                '<div class="day-caption">' + escapeHtml(id) + '</div>' +
+                '<input type="date" id="date-' + escapeHtml(key) + '" value="' + escapeHtml(post.date) +
+                '" aria-label="New date for post ' + escapeHtml(id) + '">' +
+                '<div class="reschedule">' +
+                '<input type="time" id="time-' + escapeHtml(key) + '" value="' + escapeHtml(post.time) +
+                '" aria-label="New time for post ' + escapeHtml(id) + '">' +
+                '<button type="button" class="btn btn-secondary btn-small reschedule-btn" data-post-id="' +
+                escapeHtml(id) + '" data-post-key="' + escapeHtml(key) + '">Save</button>' +
+                '</div></div>';
+        }
+
+        function reschedulePost(event) {
+            const button = event.currentTarget;
+            const id = button.getAttribute('data-post-id');
+            const key = button.getAttribute('data-post-key');
+            const dateField = document.getElementById('date-' + key);
+            const timeField = document.getElementById('time-' + key);
+
+            document.getElementById('calendar-message').innerHTML =
+                '<div class="loading">Moving the post...</div>';
+
+            google.script.run
+                .withSuccessHandler(handleRescheduled)
+                .withFailureHandler(showError)
+                .updatePostSchedule(id, dateField.value, timeField.value);
+        }
+
+        function handleRescheduled(result) {
+            const messageDiv = document.getElementById('calendar-message');
+
+            if (result.success) {
+                messageDiv.innerHTML = `<div class="success">${escapeHtml(result.message)}</div>`;
+                loadCalendarMonth(true);
+            } else {
+                messageDiv.innerHTML = `<div class="error">${escapeHtml(result.error)}</div>`;
+            }
+        }
+
+        function generateCalendar(confirmOverwrite) {
+            const messageDiv = document.getElementById('calendar-message');
+            messageDiv.innerHTML = '<div class="loading">Writing the month grid to the sheet...</div>';
+
+            const chosen = chosenMonth();
             google.script.run
                 .withSuccessHandler(handleCalendarGenerated)
                 .withFailureHandler(showError)
-                .generateCalendarView();
+                .generateCalendarViewFor({
+                    month: chosen.month,
+                    year: chosen.year,
+                    confirmOverwrite: confirmOverwrite === true
+                });
         }
 
         function handleCalendarGenerated(result) {
             const messageDiv = document.getElementById('calendar-message');
 
             if (result.success) {
-                messageDiv.innerHTML = `<div class="success">${result.message}</div>`;
-            } else {
-                messageDiv.innerHTML = `<div class="error">Error generating calendar: ${result.error}</div>`;
+                messageDiv.innerHTML = `<div class="success">${escapeHtml(result.message)}</div>`;
+                return;
             }
+
+            if (result.needsConfirmation && result.reason === 'overwrite-sheet') {
+                if (window.confirm(result.error + '\n\nReplace it with the calendar grid?')) {
+                    generateCalendar(true);
+                    return;
+                }
+                messageDiv.innerHTML = '<div class="error">Nothing was written. The sheet was left as it is.</div>';
+                return;
+            }
+
+            messageDiv.innerHTML = `<div class="error">Error generating calendar: ${escapeHtml(result.error)}</div>`;
+        }
+
+        function applySettings(result) {
+            const bar = document.getElementById('tz-bar');
+
+            if (!result || !result.success) {
+                bar.textContent = 'The document timezone could not be read: ' +
+                    ((result && result.error) || 'unknown error');
+                return;
+            }
+
+            SETTINGS = result;
+
+            const zoneSelect = document.getElementById('tz-select');
+            zoneSelect.innerHTML = '';
+            (result.timeZones || []).forEach(function(zone) {
+                let label = zone;
+                if (zone === result.spreadsheetTimeZone && zone === result.scriptTimeZone) {
+                    label = zone + ' (spreadsheet and script)';
+                } else if (zone === result.spreadsheetTimeZone) {
+                    label = zone + ' (this spreadsheet)';
+                } else if (zone === result.scriptTimeZone) {
+                    label = zone + ' (script default)';
+                }
+                zoneSelect.appendChild(makeOption(zone, label));
+            });
+            zoneSelect.value = result.timezone;
+
+            const weekSelect = document.getElementById('week-start');
+            weekSelect.innerHTML = '';
+            weekSelect.appendChild(makeOption('SUNDAY', weekdayLabel('2024-01-07', 'long')));
+            weekSelect.appendChild(makeOption('MONDAY', weekdayLabel('2024-01-08', 'long')));
+            weekSelect.value = result.weekStart;
+
+            const formatSelect = document.getElementById('date-format');
+            formatSelect.innerHTML = '';
+            (result.dateFormats || []).forEach(function(pattern) {
+                formatSelect.appendChild(makeOption(pattern, pattern + ' (' + formatExample(pattern) + ')'));
+            });
+            formatSelect.value = result.dateFormat;
+
+            bar.textContent = 'Dates and times: ' + result.timezone + ' · week starts ' +
+                weekdayLabel(result.weekStart === 'MONDAY' ? '2024-01-08' : '2024-01-07', 'long') +
+                ' · ' + result.dateFormat;
+        }
+
+        function formatExample(pattern) {
+            const now = new Date();
+            const year = String(now.getFullYear());
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            if (pattern === 'dd/MM/yyyy') return day + '/' + month + '/' + year;
+            if (pattern === 'MM/dd/yyyy') return month + '/' + day + '/' + year;
+            return year + '-' + month + '-' + day;
+        }
+
+        function saveSettings() {
+            document.getElementById('settings-message').innerHTML =
+                '<div class="loading">Saving settings...</div>';
+
+            google.script.run
+                .withSuccessHandler(handleSettingsSaved)
+                .withFailureHandler(showError)
+                .saveSocialFlowSettings({
+                    timezone: document.getElementById('tz-select').value,
+                    weekStart: document.getElementById('week-start').value,
+                    dateFormat: document.getElementById('date-format').value
+                });
+        }
+
+        function handleSettingsSaved(result) {
+            const messageDiv = document.getElementById('settings-message');
+
+            if (result.success) {
+                messageDiv.innerHTML = `<div class="success">${escapeHtml(result.message)}</div>`;
+                loadSettings();
+                loadCalendarMonth(true);
+            } else {
+                messageDiv.innerHTML = `<div class="error">${escapeHtml(result.error)}</div>`;
+            }
+        }
+
+        function loadSettings() {
+            google.script.run
+                .withSuccessHandler(applySettings)
+                .withFailureHandler(showError)
+                .getSocialFlowSettings();
+        }
+
+        function loadHashtagSets() {
+            google.script.run
+                .withSuccessHandler(applyHashtagSets)
+                .withFailureHandler(showError)
+                .getHashtagSets();
+        }
+
+        function applyHashtagSets(result) {
+            const select = document.getElementById('hashtag-set');
+            select.innerHTML = '';
+
+            if (!result || !result.success) {
+                select.appendChild(makeOption('', 'Hashtag sets unavailable'));
+                return;
+            }
+
+            HASHTAG_SETS = result.sets || [];
+            select.appendChild(makeOption('',
+                HASHTAG_SETS.length ? 'Select a set' : 'No sets saved yet'));
+            HASHTAG_SETS.forEach(function(item) {
+                select.appendChild(makeOption(item.name, item.name));
+            });
+        }
+
+        function selectedSet() {
+            const name = document.getElementById('hashtag-set').value;
+            for (let i = 0; i < HASHTAG_SETS.length; i++) {
+                if (HASHTAG_SETS[i].name === name) return HASHTAG_SETS[i];
+            }
+            return null;
+        }
+
+        function setsMessage(kind, text) {
+            document.getElementById('sets-message').innerHTML =
+                '<div class="' + kind + '">' + escapeHtml(text) + '</div>';
+        }
+
+        function insertHashtagSet() {
+            const set = selectedSet();
+            if (!set) {
+                setsMessage('error', 'Choose a saved set first.');
+                return;
+            }
+            const field = document.getElementById('hashtags');
+            const current = field.value.trim();
+            field.value = current ? current + ' ' + set.tags : set.tags;
+            updateCharCounter();
+            setsMessage('success', 'Inserted "' + set.name + '" into the hashtags field.');
+        }
+
+        function saveHashtagSetFromForm() {
+            const tags = document.getElementById('hashtags').value.trim();
+            if (!tags) {
+                setsMessage('error', 'Type the hashtags first, then save them as a set.');
+                return;
+            }
+            const existing = selectedSet();
+            const name = window.prompt('Name for this hashtag set:', existing ? existing.name : '');
+            if (name === null) return;
+
+            google.script.run
+                .withSuccessHandler(handleSetChanged)
+                .withFailureHandler(showError)
+                .saveHashtagSet(name, tags);
+        }
+
+        function renameHashtagSetFromForm() {
+            const set = selectedSet();
+            if (!set) {
+                setsMessage('error', 'Choose the set you want to rename.');
+                return;
+            }
+            const name = window.prompt('New name for "' + set.name + '":', set.name);
+            if (name === null) return;
+
+            google.script.run
+                .withSuccessHandler(handleSetChanged)
+                .withFailureHandler(showError)
+                .renameHashtagSet(set.name, name);
+        }
+
+        function deleteHashtagSetFromForm(confirmed) {
+            const set = selectedSet();
+            if (!set) {
+                setsMessage('error', 'Choose the set you want to delete.');
+                return;
+            }
+
+            google.script.run
+                .withSuccessHandler(handleSetDeleted)
+                .withFailureHandler(showError)
+                .deleteHashtagSet(set.name, confirmed === true);
+        }
+
+        function handleSetChanged(result) {
+            if (result.success) {
+                HASHTAG_SETS = result.sets || [];
+                applyHashtagSets({ success: true, sets: HASHTAG_SETS });
+                document.getElementById('hashtag-set').value = result.name || '';
+                setsMessage('success', result.message);
+            } else {
+                setsMessage('error', result.error);
+            }
+        }
+
+        function handleSetDeleted(result) {
+            if (result.success) {
+                HASHTAG_SETS = result.sets || [];
+                applyHashtagSets({ success: true, sets: HASHTAG_SETS });
+                setsMessage('success', result.message);
+                return;
+            }
+
+            if (result.needsConfirmation && result.reason === 'delete-set') {
+                if (window.confirm(result.message)) {
+                    deleteHashtagSetFromForm(true);
+                    return;
+                }
+                setsMessage('success', 'Nothing was deleted.');
+                return;
+            }
+
+            setsMessage('error', result.error);
         }
 
         function loadCalendarData() {
@@ -711,9 +1345,9 @@
                         <div class="post-list">
                             ${upcomingPosts.map(post => `
                                 <div class="post-item">
-                                    <strong>${post.Date} ${post.Time}</strong> - ${post.Platform}<br>
-                                    <span class="status-badge status-${post.Status.toLowerCase()}">${post.Status}</span><br>
-                                    ${post.Caption.substring(0, 100)}${post.Caption.length > 100 ? '...' : ''}
+                                    <strong>${escapeHtml(post.Date)} ${escapeHtml(post.Time)}</strong> - ${escapeHtml(post.Platform)}<br>
+                                    <span class="status-badge status-${escapeHtml(String(post.Status || '').toLowerCase())}">${escapeHtml(post.Status)}</span><br>
+                                    ${escapeHtml(String(post.Caption || '').substring(0, 100))}${String(post.Caption || '').length > 100 ? '...' : ''}
                                 </div>
                             `).join('')}
                         </div>
@@ -722,7 +1356,7 @@
                     dataDiv.innerHTML = '<p>No posts scheduled. Create your first post!</p>';
                 }
             } else {
-                dataDiv.innerHTML = `<div class="error">Error loading calendar data: ${result.error}</div>`;
+                dataDiv.innerHTML = `<div class="error">Error loading calendar data: ${escapeHtml(result.error)}</div>`;
             }
         }
 
@@ -741,23 +1375,55 @@
             const resultsDiv = document.getElementById('export-results');
 
             if (result.success) {
-                messageDiv.innerHTML = `<div class="success">${result.message}</div>`;
+                messageDiv.innerHTML = `<div class="success">${escapeHtml(result.message)}</div>`;
                 resultsDiv.innerHTML = `
                     <div class="export-info">
                         <strong>Export completed!</strong><br>
-                        ${result.count} posts exported to "Export for Scheduling" sheet.<br>
+                        ${escapeHtml(result.count)} posts exported to "Export for Scheduling" sheet.<br>
                         You can now copy this data to your preferred scheduling tool.
                     </div>
                 `;
             } else {
-                messageDiv.innerHTML = `<div class="error">Error exporting: ${result.error}</div>`;
+                messageDiv.innerHTML = `<div class="error">Error exporting: ${escapeHtml(result.error)}</div>`;
             }
         }
 
-        function downloadCSV() {
-            // This would typically trigger a download, but Apps Script has limitations
-            // For now, we'll just export to a sheet
-            exportScheduling();
+        // A sandboxed sidebar cannot start a file download, so this offers the
+        // rows as CSV text to copy instead of promising a file it cannot
+        // produce. The previous button said "Download as CSV" and silently did
+        // the same thing as the button beside it.
+        function exportSchedulingAsCsvText() {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (!result || result.success === false) {
+                        showError((result && result.error) || 'The export could not be built.');
+                        return;
+                    }
+                    showCsvForCopying(result);
+                })
+                .withFailureHandler(showError)
+                .exportForScheduling();
+        }
+
+        // Puts the CSV in a selectable box. The user copies it into whichever
+        // scheduler they use.
+        function showCsvForCopying(result) {
+            const rows = result.rows || [];
+            const csv = rows.map(function(row) {
+                return row.map(function(cell) {
+                    const text = String(cell === null || cell === undefined ? '' : cell);
+                    return /[",\n]/.test(text)
+                        ? '"' + text.split('"').join('""') + '"'
+                        : text;
+                }).join(',');
+            }).join(String.fromCharCode(10));
+
+            const activeTab = document.querySelector('.tab-content.active');
+            const messageDiv = activeTab.querySelector('[id$="-message"]') || activeTab;
+            messageDiv.innerHTML =
+                '<div class="success">' + escapeHtml(rows.length - 1) + ' post(s) as CSV. Select all and copy:</div>' +
+                '<textarea readonly rows="8" style="width:100%; font-family:monospace; font-size:11px;"></textarea>';
+            messageDiv.querySelector('textarea').value = csv;
         }
 
         function showError(error) {
@@ -766,15 +1432,44 @@
             const messageDiv = activeTab.querySelector('[id$="-message"]') || activeTab;
 
             if (messageDiv) {
-                messageDiv.innerHTML = `<div class="error">An error occurred: ${error.toString()}</div>`;
+                messageDiv.innerHTML = `<div class="error">An error occurred: ${escapeHtml(error.toString())}</div>`;
             }
         }
 
         // Set default date to today
         document.getElementById('date').valueAsDate = new Date();
 
-        // Load dashboard on page load
         window.addEventListener('load', function() {
+            initCalendarControls();
+
+            document.getElementById('caption').addEventListener('input', updateCharCounter);
+            document.getElementById('hashtags').addEventListener('input', updateCharCounter);
+            document.getElementById('platform').addEventListener('change', updateCharCounter);
+
+            document.getElementById('insert-set-btn').addEventListener('click', insertHashtagSet);
+            document.getElementById('save-set-btn').addEventListener('click', saveHashtagSetFromForm);
+            document.getElementById('rename-set-btn').addEventListener('click', renameHashtagSetFromForm);
+            document.getElementById('delete-set-btn').addEventListener('click', function() {
+                deleteHashtagSetFromForm(false);
+            });
+
+            document.getElementById('cal-load-btn').addEventListener('click', function() {
+                loadCalendarMonth(true);
+            });
+            document.getElementById('cal-sheet-btn').addEventListener('click', function() {
+                generateCalendar(false);
+            });
+            document.getElementById('cal-week').addEventListener('change', drawCalendarDays);
+            document.getElementById('cal-upcoming-btn').addEventListener('click', loadCalendarData);
+            document.getElementById('save-settings-btn').addEventListener('click', saveSettings);
+
+            google.script.run
+                .withSuccessHandler(applyPlatformLimits)
+                .withFailureHandler(showError)
+                .getPlatformLimits();
+
+            loadSettings();
+            loadHashtagSets();
             loadDashboard();
         });
     </script>
