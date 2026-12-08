@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #e91e63, #f06292);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .header p {
+            margin: 5px 0 0 0;
+            opacity: 0.9;
+            font-size: 12px;
+        }
+
+        .tabs {
+            display: flex;
+            background-color: white;
+            border-bottom: 1px solid #ddd;
+            overflow-x: auto;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px 8px;
+            text-align: center;
+            background-color: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            border-right: 1px solid #ddd;
+            font-size: 11px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            background-color: #e91e63;
+            color: white;
+        }
+
+        .tab.active {
+            background-color: #e91e63;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 15px;
+            background-color: white;
+            min-height: 400px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+            font-size: 12px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .btn {
+            background-color: #e91e63;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            width: 100%;
+            margin-bottom: 10px;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn:hover {
+            background-color: #c2185b;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #e91e63, #f06292);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .stat-card p {
+            margin: 5px 0 0 0;
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        .post-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .post-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 11px;
+        }
+
+        .post-item:last-child {
+            border-bottom: none;
+        }
+
+        .post-item strong {
+            color: #e91e63;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 500;
+            color: white;
+        }
+
+        .status-draft { background-color: #6c757d; }
+        .status-review { background-color: #ffc107; color: #000; }
+        .status-approved { background-color: #28a745; }
+        .status-scheduled { background-color: #007bff; }
+        .status-published { background-color: #17a2b8; }
+        .status-failed { background-color: #dc3545; }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .ideas-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .idea-item {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            font-size: 11px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .idea-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .idea-item:last-child {
+            border-bottom: none;
+        }
+
+        .export-info {
+            background-color: #e3f2fd;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            color: #1565c0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>SocialFlow</h1>
+        <p>Social Media Content Management</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('dashboard')">Dashboard</button>
+        <button class="tab" onclick="showTab('create')">Create Post</button>
+        <button class="tab" onclick="showTab('calendar')">Calendar</button>
+        <button class="tab" onclick="showTab('ideas')">Ideas</button>
+        <button class="tab" onclick="showTab('export')">Export</button>
+    </div>
+
+    <div id="dashboard" class="tab-content active">
+        <h3>Content Calendar Overview</h3>
+        <div id="dashboard-stats" class="loading">Loading dashboard data...</div>
+        <div id="recent-posts"></div>
+        <button class="btn" onclick="refreshDashboard()">Refresh Dashboard</button>
+    </div>
+
+    <div id="create" class="tab-content">
+        <h3>Create New Post</h3>
+        <div id="create-message"></div>
+
+        <form id="post-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="date">Date:</label>
+                    <input type="date" id="date" required>
+                </div>
+                <div class="form-group">
+                    <label for="time">Time:</label>
+                    <input type="time" id="time" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="platform">Platform:</label>
+                    <select id="platform" required>
+                        <option value="">Select Platform</option>
+                        <option value="Facebook">Facebook</option>
+                        <option value="Instagram">Instagram</option>
+                        <option value="Twitter">Twitter</option>
+                        <option value="LinkedIn">LinkedIn</option>
+                        <option value="TikTok">TikTok</option>
+                        <option value="YouTube">YouTube</option>
+                        <option value="Pinterest">Pinterest</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="content-type">Content Type:</label>
+                    <select id="content-type" required>
+                        <option value="">Select Type</option>
+                        <option value="Post">Post</option>
+                        <option value="Story">Story</option>
+                        <option value="Reel">Reel</option>
+                        <option value="Video">Video</option>
+                        <option value="Carousel">Carousel</option>
+                        <option value="Live">Live</option>
+                        <option value="Poll">Poll</option>
+                        <option value="Article">Article</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="caption">Caption:</label>
+                <textarea id="caption" placeholder="Enter your post caption..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="hashtags">Hashtags:</label>
+                <input type="text" id="hashtags" placeholder="#hashtag1 #hashtag2 #hashtag3">
+            </div>
+
+            <div class="form-group">
+                <label for="media-url">Media URL:</label>
+                <input type="url" id="media-url" placeholder="https://example.com/image.jpg">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="assigned-to">Assigned To:</label>
+                    <input type="text" id="assigned-to" placeholder="Team member">
+                </div>
+                <div class="form-group">
+                    <label for="priority">Priority:</label>
+                    <select id="priority">
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                        <option value="High">High</option>
+                        <option value="Urgent">Urgent</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="campaign">Campaign:</label>
+                <input type="text" id="campaign" placeholder="Campaign name">
+            </div>
+
+            <div class="form-group">
+                <label for="notes">Notes:</label>
+                <textarea id="notes" placeholder="Additional notes..."></textarea>
+            </div>
+
+            <button type="submit" class="btn">Create Post</button>
+        </form>
+    </div>
+
+    <div id="calendar" class="tab-content">
+        <h3>Calendar Management</h3>
+        <div id="calendar-message"></div>
+
+        <button class="btn" onclick="generateCalendar()">Generate Calendar View</button>
+        <button class="btn btn-secondary" onclick="loadCalendarData()">Refresh Calendar Data</button>
+
+        <div id="calendar-data"></div>
+    </div>
+
+    <div id="ideas" class="tab-content">
+        <h3>Content Ideas Bank</h3>
+        <div id="ideas-message"></div>
+
+        <div class="ideas-list" id="ideas-list">
+            <div class="loading">Loading content ideas...</div>
+        </div>
+
+        <h4>Add New Idea</h4>
+        <form id="idea-form">
+            <div class="form-group">
+                <label for="idea-title">Title:</label>
+                <input type="text" id="idea-title" placeholder="Content idea title" required>
+            </div>
+
+            <div class="form-group">
+                <label for="idea-description">Description:</label>
+                <textarea id="idea-description" placeholder="Describe your content idea..." required></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="idea-category">Category:</label>
+                    <select id="idea-category" required>
+                        <option value="">Select Category</option>
+                        <option value="Educational">Educational</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Promotional">Promotional</option>
+                        <option value="Behind-the-scenes">Behind-the-scenes</option>
+                        <option value="User-generated">User-generated</option>
+                        <option value="Trending">Trending</option>
+                        <option value="Evergreen">Evergreen</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="idea-platform">Platform:</label>
+                    <select id="idea-platform">
+                        <option value="">Any Platform</option>
+                        <option value="Facebook">Facebook</option>
+                        <option value="Instagram">Instagram</option>
+                        <option value="Twitter">Twitter</option>
+                        <option value="LinkedIn">LinkedIn</option>
+                        <option value="TikTok">TikTok</option>
+                        <option value="YouTube">YouTube</option>
+                        <option value="Pinterest">Pinterest</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="idea-season">Season/Event:</label>
+                    <input type="text" id="idea-season" placeholder="e.g., Christmas, Summer">
+                </div>
+                <div class="form-group">
+                    <label for="idea-priority">Priority:</label>
+                    <select id="idea-priority">
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                        <option value="High">High</option>
+                        <option value="Urgent">Urgent</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="idea-audience">Target Audience:</label>
+                <input type="text" id="idea-audience" placeholder="e.g., Young adults, Professionals">
+            </div>
+
+            <div class="form-group">
+                <label for="idea-notes">Notes:</label>
+                <textarea id="idea-notes" placeholder="Additional notes..."></textarea>
+            </div>
+
+            <button type="submit" class="btn">Add Content Idea</button>
+        </form>
+    </div>
+
+    <div id="export" class="tab-content">
+        <h3>Export for Scheduling</h3>
+        <div id="export-message"></div>
+
+        <div class="export-info">
+            <strong>Export Information:</strong><br>
+            This will export all approved and scheduled posts in a format ready for third-party scheduling tools like Buffer, Hootsuite, or Later.
+        </div>
+
+        <button class="btn" onclick="exportScheduling()">Export for Scheduling Tools</button>
+        <button class="btn btn-secondary" onclick="downloadCSV()">Download as CSV</button>
+
+        <div id="export-results"></div>
+    </div>
+
+    <script>
+        let currentData = {};
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+
+            // Load data for specific tabs
+            if (tabName === 'dashboard') {
+                loadDashboard();
+            } else if (tabName === 'ideas') {
+                loadContentIdeas();
+            } else if (tabName === 'calendar') {
+                loadCalendarData();
+            }
+        }
+
+        function loadDashboard() {
+            google.script.run
+                .withSuccessHandler(displayDashboard)
+                .withFailureHandler(showError)
+                .getDashboardData();
+        }
+
+        function displayDashboard(result) {
+            const statsContainer = document.getElementById('dashboard-stats');
+            const recentContainer = document.getElementById('recent-posts');
+
+            if (result.success) {
+                const stats = result.stats;
+                statsContainer.innerHTML = `
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>${stats.totalPosts}</h3>
+                            <p>Total Posts</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>${stats.publishedPosts}</h3>
+                            <p>Published</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>${stats.scheduledPosts}</h3>
+                            <p>Scheduled</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>${stats.draftPosts}</h3>
+                            <p>Drafts</p>
+                        </div>
+                    </div>
+                `;
+
+                if (result.recentPosts && result.recentPosts.length > 0) {
+                    recentContainer.innerHTML = `
+                        <h4>Recent Posts</h4>
+                        <div class="post-list">
+                            ${result.recentPosts.map(post => `
+                                <div class="post-item">
+                                    <strong>${post.Platform}</strong> - ${post['Content Type']}<br>
+                                    <span class="status-badge status-${post.Status.toLowerCase().replace(' ', '-')}">${post.Status}</span>
+                                    ${post.Date}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    recentContainer.innerHTML = '<p>No posts found. Create your first post!</p>';
+                }
+            } else {
+                statsContainer.innerHTML = `<div class="error">Error loading dashboard: ${result.error}</div>`;
+            }
+        }
+
+        function refreshDashboard() {
+            document.getElementById('dashboard-stats').innerHTML = '<div class="loading">Loading dashboard data...</div>';
+            loadDashboard();
+        }
+
+        document.getElementById('post-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const postData = {
+                date: document.getElementById('date').value,
+                time: document.getElementById('time').value,
+                platform: document.getElementById('platform').value,
+                contentType: document.getElementById('content-type').value,
+                caption: document.getElementById('caption').value,
+                hashtags: document.getElementById('hashtags').value,
+                mediaUrl: document.getElementById('media-url').value,
+                assignedTo: document.getElementById('assigned-to').value,
+                priority: document.getElementById('priority').value,
+                campaign: document.getElementById('campaign').value,
+                notes: document.getElementById('notes').value
+            };
+
+            google.script.run
+                .withSuccessHandler(handlePostCreated)
+                .withFailureHandler(showError)
+                .addPost(postData);
+        });
+
+        function handlePostCreated(result) {
+            const messageDiv = document.getElementById('create-message');
+
+            if (result.success) {
+                messageDiv.innerHTML = `<div class="success">Post created successfully! Post ID: ${result.postId}</div>`;
+                document.getElementById('post-form').reset();
+            } else {
+                messageDiv.innerHTML = `<div class="error">Error creating post: ${result.error}</div>`;
+            }
+        }
+
+        document.getElementById('idea-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const ideaData = {
+                title: document.getElementById('idea-title').value,
+                description: document.getElementById('idea-description').value,
+                category: document.getElementById('idea-category').value,
+                platform: document.getElementById('idea-platform').value,
+                season: document.getElementById('idea-season').value,
+                priority: document.getElementById('idea-priority').value,
+                targetAudience: document.getElementById('idea-audience').value,
+                notes: document.getElementById('idea-notes').value
+            };
+
+            google.script.run
+                .withSuccessHandler(handleIdeaCreated)
+                .withFailureHandler(showError)
+                .addContentIdea(ideaData);
+        });
+
+        function handleIdeaCreated(result) {
+            const messageDiv = document.getElementById('ideas-message');
+
+            if (result.success) {
+                messageDiv.innerHTML = `<div class="success">Content idea added successfully! Idea ID: ${result.ideaId}</div>`;
+                document.getElementById('idea-form').reset();
+                loadContentIdeas();
+            } else {
+                messageDiv.innerHTML = `<div class="error">Error adding idea: ${result.error}</div>`;
+            }
+        }
+
+        function loadContentIdeas() {
+            document.getElementById('ideas-list').innerHTML = '<div class="loading">Loading content ideas...</div>';
+
+            google.script.run
+                .withSuccessHandler(displayContentIdeas)
+                .withFailureHandler(showError)
+                .getContentIdeas();
+        }
+
+        function displayContentIdeas(result) {
+            const ideasList = document.getElementById('ideas-list');
+
+            if (result.success) {
+                if (result.ideas && result.ideas.length > 0) {
+                    ideasList.innerHTML = result.ideas.map(idea => `
+                        <div class="idea-item" onclick="selectIdea('${idea['Idea ID']}')">
+                            <strong>${idea.Title}</strong><br>
+                            <small>${idea.Category} | ${idea.Platform || 'Any Platform'} | ${idea.Status}</small><br>
+                            ${idea.Description}
+                        </div>
+                    `).join('');
+                } else {
+                    ideasList.innerHTML = '<div class="idea-item">No content ideas found. Add your first idea below!</div>';
+                }
+            } else {
+                ideasList.innerHTML = `<div class="error">Error loading ideas: ${result.error}</div>`;
+            }
+        }
+
+        function selectIdea(ideaId) {
+            console.log('Selected idea:', ideaId);
+            // Future implementation: populate post form with idea data
+        }
+
+        function generateCalendar() {
+            const messageDiv = document.getElementById('calendar-message');
+            messageDiv.innerHTML = '<div class="loading">Generating calendar view...</div>';
+
+            google.script.run
+                .withSuccessHandler(handleCalendarGenerated)
+                .withFailureHandler(showError)
+                .generateCalendarView();
+        }
+
+        function handleCalendarGenerated(result) {
+            const messageDiv = document.getElementById('calendar-message');
+
+            if (result.success) {
+                messageDiv.innerHTML = `<div class="success">${result.message}</div>`;
+            } else {
+                messageDiv.innerHTML = `<div class="error">Error generating calendar: ${result.error}</div>`;
+            }
+        }
+
+        function loadCalendarData() {
+            const dataDiv = document.getElementById('calendar-data');
+            dataDiv.innerHTML = '<div class="loading">Loading calendar data...</div>';
+
+            google.script.run
+                .withSuccessHandler(displayCalendarData)
+                .withFailureHandler(showError)
+                .getContentCalendar();
+        }
+
+        function displayCalendarData(result) {
+            const dataDiv = document.getElementById('calendar-data');
+
+            if (result.success) {
+                if (result.posts && result.posts.length > 0) {
+                    const upcomingPosts = result.posts.filter(post =>
+                        new Date(post.Date) >= new Date() && (post.Status === 'Scheduled' || post.Status === 'Approved')
+                    ).slice(0, 10);
+
+                    dataDiv.innerHTML = `
+                        <h4>Upcoming Posts</h4>
+                        <div class="post-list">
+                            ${upcomingPosts.map(post => `
+                                <div class="post-item">
+                                    <strong>${post.Date} ${post.Time}</strong> - ${post.Platform}<br>
+                                    <span class="status-badge status-${post.Status.toLowerCase()}">${post.Status}</span><br>
+                                    ${post.Caption.substring(0, 100)}${post.Caption.length > 100 ? '...' : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    dataDiv.innerHTML = '<p>No posts scheduled. Create your first post!</p>';
+                }
+            } else {
+                dataDiv.innerHTML = `<div class="error">Error loading calendar data: ${result.error}</div>`;
+            }
+        }
+
+        function exportScheduling() {
+            const messageDiv = document.getElementById('export-message');
+            messageDiv.innerHTML = '<div class="loading">Exporting posts for scheduling...</div>';
+
+            google.script.run
+                .withSuccessHandler(handleExportCompleted)
+                .withFailureHandler(showError)
+                .exportForScheduling();
+        }
+
+        function handleExportCompleted(result) {
+            const messageDiv = document.getElementById('export-message');
+            const resultsDiv = document.getElementById('export-results');
+
+            if (result.success) {
+                messageDiv.innerHTML = `<div class="success">${result.message}</div>`;
+                resultsDiv.innerHTML = `
+                    <div class="export-info">
+                        <strong>Export completed!</strong><br>
+                        ${result.count} posts exported to "Export for Scheduling" sheet.<br>
+                        You can now copy this data to your preferred scheduling tool.
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `<div class="error">Error exporting: ${result.error}</div>`;
+            }
+        }
+
+        function downloadCSV() {
+            // This would typically trigger a download, but Apps Script has limitations
+            // For now, we'll just export to a sheet
+            exportScheduling();
+        }
+
+        function showError(error) {
+            console.error('Error:', error);
+            const activeTab = document.querySelector('.tab-content.active');
+            const messageDiv = activeTab.querySelector('[id$="-message"]') || activeTab;
+
+            if (messageDiv) {
+                messageDiv.innerHTML = `<div class="error">An error occurred: ${error.toString()}</div>`;
+            }
+        }
+
+        // Set default date to today
+        document.getElementById('date').valueAsDate = new Date();
+
+        // Load dashboard on page load
+        window.addEventListener('load', function() {
+            loadDashboard();
+        });
+    </script>
+</body>
+</html>
